@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo Entrenadora</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0f;
+    --surface: #161618;
+    --surface2: #1e1e21;
+    --border: #2a2a2e;
+    --text: #f0ede8;
+    --muted: #6b6870;
+    --subtle: #3a3840;
+
+    --martial: #e8633a;
+    --martial-dim: #3d1f12;
+    --martial-mid: #8a3820;
+
+    --fitness: #4ea8a0;
+    --fitness-dim: #0f2e2c;
+    --fitness-mid: #2a6b65;
+
+    --neutral: #a89fc0;
+    --neutral-dim: #1e1a2a;
+
+    --check: #6bcf7f;
+    --check-dim: #0f2a16;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232,99,58,0.12) 0%, transparent 70%);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 30%;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(78,168,160,0.1) 0%, transparent 70%);
+  }
+  .header-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--martial);
+  }
+  .header-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 0.75rem;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tabs {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    gap: 0;
+    padding: 0 2rem;
+  }
+  .tab {
+    padding: 1rem 1.5rem;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    color: var(--muted);
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Outfit', sans-serif;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active-martial { color: var(--martial); border-bottom-color: var(--martial); }
+  .tab.active-fitness { color: var(--fitness); border-bottom-color: var(--fitness); }
+  .tab-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-martial { background: var(--martial); }
+  .dot-fitness { background: var(--fitness); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 1rem 2rem 0;
+  }
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'DM Mono', monospace;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-fill.martial { background: var(--martial); }
+  .progress-fill.fitness { background: var(--fitness); }
+
+  /* CONTENT */
+  .content {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* PHASE */
+  .phase {
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .phase-header {
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .phase-header:hover { background: var(--surface2); }
+
+  .phase-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 500;
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .martial .phase-number { background: var(--martial-dim); color: var(--martial); }
+  .fitness .phase-number { background: var(--fitness-dim); color: var(--fitness); }
+
+  .phase-title {
+    font-size: 15px;
+    font-weight: 500;
+    flex: 1;
+    color: var(--text);
+  }
+  .phase-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .phase-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .phase-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .phase-chevron {
+    width: 16px; height: 16px;
+    color: var(--muted);
+    transition: transform 0.25s;
+    flex-shrink: 0;
+  }
+  .phase.collapsed .phase-chevron { transform: rotate(-90deg); }
+
+  .phase-body { padding: 0.5rem 0; }
+  .phase.collapsed .phase-body { display: none; }
+
+  /* TASK */
+  .task {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 0.75rem 1.5rem;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 0;
+  }
+  .task:hover { background: var(--surface2); }
+  .task.done .task-text { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--subtle); }
+  .task.done .task-check { background: var(--check-dim); border-color: var(--check); }
+  .task.done .task-check svg { display: block; }
+
+  .task-check {
+    width: 20px; height: 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    background: var(--surface2);
+  }
+  .task-check svg { display: none; }
+
+  .task-content { flex: 1; }
+  .task-text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    transition: color 0.2s;
+  }
+  .task-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    font-weight: 500;
+  }
+  .tag-important { background: rgba(232,99,58,0.15); color: var(--martial); }
+  .tag-auto { background: rgba(78,168,160,0.15); color: var(--fitness); }
+  .tag-optional { background: var(--neutral-dim); color: var(--neutral); }
+
+  /* RESET */
+  .reset-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 1rem;
+  }
+  .reset-btn:hover { color: var(--text); border-color: var(--subtle); }
+
+  .footer-row {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 0 2rem;
+  }
+
+  /* DIVIDER */
+  .phase-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 1.5rem;
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 2rem 1.25rem 1.5rem; }
+    .content { padding: 1.25rem; }
+    .tabs { padding: 0 1.25rem; overflow-x: auto; }
+    .tab { padding: 1rem 1rem; font-size: 12px; }
+    .progress-bar-wrap { padding: 1rem 1.25rem 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-label">Protocolo de trabajo</div>
+    <h1>Guía de <em>cliente nuevo</em><br>al seguimiento mensual</h1>
+    <p class="header-sub">Checklist completo por fases. Marca cada paso según avanzas con cada alumno.</p>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active-martial" onclick="switchTab('martial')" id="tab-martial">
+      <span class="tab-dot dot-martial"></span>
+      Artes marciales / Pelea
+    </button>
+    <button class="tab" onclick="switchTab('fitness')" id="tab-fitness">
+      <span class="tab-dot dot-fitness"></span>
+      Fitness / Composición corporal
+    </button>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-info">
+    <span id="progress-label">0 de 0 pasos completados</span>
+    <span id="progress-pct">0%</span>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill martial" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- PANEL MARTIAL -->
+  <div class="panel active" id="panel-martial">
+
+    <div class="phase martial" id="m-phase-0">
+      <div class="phase-header" onclick="togglePhase('m-phase-0')">
+        <div class="phase-number">01</div>
+        <div style="flex:1">
+          <div class="phase-title">Primer contacto</div>
+          <div class="phase-subtitle">Antes de aceptar al alumno</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-0-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Llamada o mensaje inicial de presentación</div><div class="task-note">Entender brevemente qué busca antes de enviar el formulario</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Enviar formulario de cuestionario inicial <span class="tag-pill tag-important">clave</span></div><div class="task-note">Bloque 1 (perfil y salud), Bloque 2 (historial deportivo), Bloque 3 (objetivos)</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Leer y revisar las respuestas del formulario antes de la primera sesión</div><div class="task-note">Identificar banderas rojas: lesiones activas, medicación, estrés alto, sueño deficiente</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Confirmar si tiene pelea programada y en qué fecha</div><div class="task-note">Define si la programación es pretemporada, preparación específica o mantenimiento</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Informar condiciones, precio y forma de pago</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-1">
+      <div class="phase-header" onclick="togglePhase('m-phase-1')">
+        <div class="phase-number">02</div>
+        <div style="flex:1">
+          <div class="phase-title">Sesión de evaluación inicial</div>
+          <div class="phase-subtitle">Primera sesión presencial — no entrena, se evalúa</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-1-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entrevista breve para aclarar dudas del formulario</div><div class="task-note">Profundizar en lo que no quedó claro o en respuestas que llamen la atención</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Toma de medidas y peso inicial <span class="tag-pill tag-important">registro</span></div><div class="task-note">Peso, perímetros clave, % grasa si es posible — guardar como punto de partida</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de movilidad y patrones de movimiento básicos</div><div class="task-note">Sentadilla, bisagra de cadera, overhead, rotación de cadera y hombros — relevante para kicks y clench</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de condición física aeróbica</div><div class="task-note">Ej: test de Cooper, yo-yo test o similar adaptado — registrar FC en reposo y post-esfuerzo</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de fuerza base</div><div class="task-note">Ej: máximo de dominadas, fondos, sentadilla libre — no hace falta 1RM, suficiente con resistencia muscular</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de potencia y explosividad <span class="tag-pill tag-optional">si aplica</span></div><div class="task-note">Salto vertical, salto horizontal, sprint corto — muy relevante para luchadores que compiten</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Anotar observaciones posturales y compensaciones visibles</div><div class="task-note">Hombros adelantados, hiperlordosis, diferencias de movilidad lado derecho/izquierdo...</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Registrar todos los resultados en la ficha del alumno</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-2">
+      <div class="phase-header" onclick="togglePhase('m-phase-2')">
+        <div class="phase-number">03</div>
+        <div style="flex:1">
+          <div class="phase-title">Diseño de la programación</div>
+          <div class="phase-subtitle">Antes de la primera sesión real de entrenamiento</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-2-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Definir el contexto de la programación <span class="tag-pill tag-important">base</span></div><div class="task-note">¿Tiene pelea? → preparación específica con fecha. ¿No tiene? → base física general para rendir mejor</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Calcular la carga total semanal real del alumno</div><div class="task-note">Días de muay thai + sparring + trabajo físico laboral + estrés vital → cuánto margen real queda</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Definir los bloques de trabajo prioritarios del mes</div><div class="task-note">Ej: semana 1-2 base aeróbica + técnica de movimiento / semana 3-4 introducir fuerza específica</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Diseñar las sesiones de la semana 1 en detalle</div><div class="task-note">Ejercicios, series, repeticiones, tiempos de descanso, intensidades orientativas</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Revisar que ningún ejercicio choca con lesiones o limitaciones declaradas</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Preparar el documento o app donde el alumno verá su programación</div><div class="task-note">PDF, Google Sheets, app de entrenamiento... lo que uses para entregar las sesiones</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-3">
+      <div class="phase-header" onclick="togglePhase('m-phase-3')">
+        <div class="phase-number">04</div>
+        <div style="flex:1">
+          <div class="phase-title">Primeras semanas — adaptación</div>
+          <div class="phase-subtitle">Semanas 1 y 2 del primer mes</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-3-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Explicar la programación al alumno antes de que empiece</div><div class="task-note">Por qué está estructurada así, qué busca cada bloque, cómo reportar si algo no va bien</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Check-in al final de la semana 1 <span class="tag-pill tag-important">no saltarse</span></div><div class="task-note">¿Cómo ha ido? ¿Agujetas excesivas? ¿Ha podido hacer todas las sesiones? ¿Algo que ajustar?</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Ajustar cargas o ejercicios si la semana 1 ha revelado problemas</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Monitorizar cómo compatibiliza el entreno complementario con el muay thai</div><div class="task-note">¿Llega cansado al gym? ¿Le afecta al sparring? Ajustar días si hace falta</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entregar programación de semana 3 y 4</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-4">
+      <div class="phase-header" onclick="togglePhase('m-phase-4')">
+        <div class="phase-number">05</div>
+        <div style="flex:1">
+          <div class="phase-title">Revisión mensual</div>
+          <div class="phase-subtitle">Al cierre de cada mes — base del siguiente</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-4-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Repetir los tests iniciales relevantes para comparar <span class="tag-pill tag-important">progreso</span></div><div class="task-note">No hace falta repetir todo — elegir los más representativos del objetivo del alumno</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Toma de medidas y peso actualizado</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Valorar subjetivamente con el alumno cómo se ha sentido el mes</div><div class="task-note">¿Ha mejorado en el sparring? ¿Aguanta más? ¿Ha notado más potencia o más fondo?</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Revisar si ha cambiado algún factor de contexto vital</div><div class="task-note">Nueva pelea programada, cambio de trabajo, lesión nueva, más o menos estrés...</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Redefinir prioridades para el mes siguiente</div><div class="task-note">Si hay pelea próxima: aumentar especificidad y reducir volumen general. Si no: continuar progresión</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Diseñar y entregar la programación del mes siguiente</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Actualizar ficha del alumno con los nuevos datos</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-5">
+      <div class="phase-header" onclick="togglePhase('m-phase-5')">
+        <div class="phase-number">06</div>
+        <div style="flex:1">
+          <div class="phase-title">Semana previa a la pelea</div>
+          <div class="phase-subtitle">Solo si el alumno compite</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-5-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Reducir volumen de entrenamiento complementario al mínimo (tapering)</div><div class="task-note">El objetivo esta semana es llegar fresco, no mejorar más la condición física</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Confirmar que el alumno está gestionando bien la bajada de peso si la hay</div><div class="task-note">Evitar cortes de peso agresivos de última hora sin supervisión</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Check-in de estado emocional y motivación</div><div class="task-note">Los nervios previos son normales, pero detectar si hay ansiedad excesiva que afecte al sueño</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Recordar pautas de recuperación y sueño esta semana</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase martial" id="m-phase-6">
+      <div class="phase-header" onclick="togglePhase('m-phase-6')">
+        <div class="phase-number">07</div>
+        <div style="flex:1">
+          <div class="phase-title">Baja o cierre del alumno</div>
+          <div class="phase-subtitle">Cuando finaliza o hace una pausa</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="m-phase-6-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Hacer valoración final comparando datos iniciales y finales</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Pedir feedback al alumno sobre la experiencia</div><div class="task-note">Qué ha funcionado, qué mejorarías, qué le ha aportado más</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entregar resumen de progreso y pautas para mantener lo conseguido</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Archivar ficha completa del alumno</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end panel martial -->
+
+
+  <!-- PANEL FITNESS -->
+  <div class="panel" id="panel-fitness">
+
+    <div class="phase fitness" id="f-phase-0">
+      <div class="phase-header" onclick="togglePhase('f-phase-0')">
+        <div class="phase-number">01</div>
+        <div style="flex:1">
+          <div class="phase-title">Primer contacto</div>
+          <div class="phase-subtitle">Antes de aceptar al alumno</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-0-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Llamada o mensaje inicial para entender qué busca</div><div class="task-note">Muchos vienen con objetivos vagos — ayudarle a concretar antes de enviar el formulario</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Enviar formulario de cuestionario inicial <span class="tag-pill tag-important">clave</span></div><div class="task-note">Bloque 1 (perfil y salud), Bloque 2 (historial deportivo), Bloque 3 (objetivos)</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Revisar respuestas y detectar expectativas poco realistas</div><div class="task-note">Ej: "quiero perder 10kg en un mes" — mejor gestionarlo antes que después</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Informar condiciones, precio y forma de pago</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase fitness" id="f-phase-1">
+      <div class="phase-header" onclick="togglePhase('f-phase-1')">
+        <div class="phase-number">02</div>
+        <div style="flex:1">
+          <div class="phase-title">Sesión de evaluación inicial</div>
+          <div class="phase-subtitle">Primera sesión presencial — no entrena, se evalúa</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-1-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entrevista para profundizar en el objetivo y el historial</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Toma de medidas, peso y composición corporal inicial <span class="tag-pill tag-important">registro</span></div><div class="task-note">Peso, perímetros (cintura, cadera, muslo, brazo), % grasa si es posible — fotos si el alumno acepta</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de movilidad y patrones de movimiento básicos</div><div class="task-note">Sentadilla, bisagra de cadera, empuje y tracción — detectar limitaciones antes de programar</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Test de condición física base</div><div class="task-note">Ej: step test, test de 1 milla, o simplemente test de resistencia muscular con ejercicios básicos</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Anotar observaciones posturales relevantes</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Registrar todos los resultados en la ficha del alumno</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase fitness" id="f-phase-2">
+      <div class="phase-header" onclick="togglePhase('f-phase-2')">
+        <div class="phase-number">03</div>
+        <div style="flex:1">
+          <div class="phase-title">Diseño de la programación</div>
+          <div class="phase-subtitle">Antes de la primera sesión real de entrenamiento</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-2-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Definir el enfoque principal del primer mes <span class="tag-pill tag-important">base</span></div><div class="task-note">Composición corporal → déficit + fuerza. Mejorar forma → base aeróbica + movilidad + fuerza progresiva</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Ajustar el volumen a la disponibilidad y nivel real del alumno</div><div class="task-note">Mejor empezar conservador y progresar que sobrecargar y perder adherencia desde el primer mes</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Diseñar las sesiones de la semana 1 en detalle</div><div class="task-note">Ejercicios, series, repeticiones, tiempos de descanso — con alternativas si hay limitaciones</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Revisar que ningún ejercicio choca con lesiones o limitaciones declaradas</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Si el objetivo es composición corporal: dar pautas nutricionales básicas <span class="tag-pill tag-optional">si aplica</span></div><div class="task-note">Sin dieta no hay composición corporal — aunque no seas nutricionista, orientar en lo básico ayuda</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Preparar el documento o app donde el alumno verá su programación</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase fitness" id="f-phase-3">
+      <div class="phase-header" onclick="togglePhase('f-phase-3')">
+        <div class="phase-number">04</div>
+        <div style="flex:1">
+          <div class="phase-title">Primeras semanas — adaptación</div>
+          <div class="phase-subtitle">Semanas 1 y 2 del primer mes</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-3-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Explicar la programación al alumno y gestionar sus expectativas</div><div class="task-note">Los resultados visibles en composición corporal tardan semanas — explicarlo desde el principio evita frustraciones</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Check-in al final de la semana 1 <span class="tag-pill tag-important">no saltarse</span></div><div class="task-note">¿Ha podido seguir el plan? ¿Agujetas excesivas? ¿Motivación alta o ha costado arrancar?</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Ajustar cargas o ejercicios si la semana 1 ha revelado problemas</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Reforzar positivamente la adherencia en estas primeras semanas</div><div class="task-note">El hábito se consolida en las primeras 4 semanas — el acompañamiento aquí es fundamental</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entregar programación de semana 3 y 4</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase fitness" id="f-phase-4">
+      <div class="phase-header" onclick="togglePhase('f-phase-4')">
+        <div class="phase-number">05</div>
+        <div style="flex:1">
+          <div class="phase-title">Revisión mensual</div>
+          <div class="phase-subtitle">Al cierre de cada mes — base del siguiente</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-4-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Toma de medidas y peso actualizado — comparar con inicio <span class="tag-pill tag-important">progreso</span></div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Repetir tests de rendimiento relevantes</div><div class="task-note">No todos, solo los que miden mejor el objetivo — comparar con los valores iniciales</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Valorar subjetivamente con el alumno cómo se ha sentido el mes</div><div class="task-note">¿Se nota diferente? ¿Más energía, menos cansancio, ropa que le queda mejor?</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Revisar si ha cambiado algún factor de contexto vital</div><div class="task-note">Cambio de trabajo, vacaciones, viajes, lesión nueva, cambio en hábitos de sueño o alimentación</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Ajustar el objetivo si ha habido evolución o cambio de prioridades</div><div class="task-note">Algunos empiezan queriendo perder grasa y al mes ya quieren ganar músculo — actualizar el enfoque</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Diseñar y entregar la programación del mes siguiente</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Actualizar ficha del alumno con los nuevos datos</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="phase fitness" id="f-phase-5">
+      <div class="phase-header" onclick="togglePhase('f-phase-5')">
+        <div class="phase-number">06</div>
+        <div style="flex:1">
+          <div class="phase-title">Baja o cierre del alumno</div>
+          <div class="phase-subtitle">Cuando finaliza o hace una pausa</div>
+        </div>
+        <div class="phase-meta">
+          <span class="phase-count" id="f-phase-5-count"></span>
+          <svg class="phase-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+      </div>
+      <div class="phase-body">
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Hacer valoración final comparando datos iniciales y finales</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Pedir feedback al alumno sobre la experiencia</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Entregar resumen de progreso y pautas para mantener lo conseguido</div></div>
+        </div>
+        <div class="task" onclick="toggleTask(this)">
+          <div class="task-check"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#6bcf7f" stroke-width="2"><polyline points="2,6 5,9 10,3"/></svg></div>
+          <div class="task-content"><div class="task-text">Archivar ficha completa del alumno</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end panel fitness -->
+
+  <div class="footer-row">
+    <button class="reset-btn" onclick="resetAll()">↺ Reiniciar checklist</button>
+  </div>
+
+</div><!-- end content -->
+
+<script>
+  var currentTab = 'martial';
+
+  function switchTab(tab) {
+    currentTab = tab;
+    document.getElementById('panel-martial').classList.toggle('active', tab === 'martial');
+    document.getElementById('panel-fitness').classList.toggle('active', tab === 'fitness');
+    document.getElementById('tab-martial').className = 'tab' + (tab === 'martial' ? ' active-martial' : '');
+    document.getElementById('tab-fitness').className = 'tab' + (tab === 'fitness' ? ' active-fitness' : '');
+    var fill = document.getElementById('progress-fill');
+    fill.className = 'progress-fill ' + tab;
+    updateProgress();
+  }
+
+  function togglePhase(id) {
+    var phase = document.getElementById(id);
+    phase.classList.toggle('collapsed');
+  }
+
+  function toggleTask(el) {
+    el.classList.toggle('done');
+    updateProgress();
+    updatePhaseCounts();
+  }
+
+  function updateProgress() {
+    var prefix = currentTab === 'martial' ? 'm' : 'f';
+    var panel = document.getElementById('panel-' + currentTab);
+    var all = panel.querySelectorAll('.task');
+    var done = panel.querySelectorAll('.task.done');
+    var pct = all.length ? Math.round(done.length / all.length * 100) : 0;
+    document.getElementById('progress-label').textContent = done.length + ' de ' + all.length + ' pasos completados';
+    document.getElementById('progress-pct').textContent = pct + '%';
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  function updatePhaseCounts() {
+    var panels = ['martial', 'fitness'];
+    panels.forEach(function(p) {
+      var prefix = p === 'martial' ? 'm' : 'f';
+      var i = 0;
+      while(true) {
+        var phase = document.getElementById(prefix + '-phase-' + i);
+        if (!phase) break;
+        var all = phase.querySelectorAll('.task');
+        var done = phase.querySelectorAll('.task.done');
+        var countEl = document.getElementById(prefix + '-phase-' + i + '-count');
+        if (countEl) countEl.textContent = done.length + '/' + all.length;
+        i++;
+      }
+    });
+  }
+
+  function resetAll() {
+    var panel = document.getElementById('panel-' + currentTab);
+    panel.querySelectorAll('.task.done').forEach(function(t){ t.classList.remove('done'); });
+    updateProgress();
+    updatePhaseCounts();
+  }
+
+  // Init
+  updateProgress();
+  updatePhaseCounts();
+</script>
+</body>
+</html>
